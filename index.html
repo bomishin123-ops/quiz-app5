@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>중3 YBM(박) 5과 Love for My Country 어휘 퀴즈</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 min-h-screen flex items-center justify-center p-3 sm:p-4 text-slate-800">
+
+  <!-- 메인 컨테이너 -->
+  <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden flex flex-col min-h-[580px] justify-between transition-all duration-300">
+    
+    <!-- 1. 첫 화면: 학생 정보 입력 -->
+    <div id="start-screen" class="p-6 flex flex-col justify-between h-full flex-1">
+      <div>
+        <!-- 헤더 -->
+        <div class="text-center mt-4 mb-8">
+          <span class="px-3 py-1 bg-indigo-100 text-indigo-700 text-xs font-bold rounded-full uppercase tracking-wider">Lesson 5 Vocabulary</span>
+          <h1 class="text-2xl font-extrabold text-slate-900 mt-3 leading-snug">
+            중3 YBM(박) 5과<br>
+            <span class="text-indigo-600">Love for My Country</span>
+          </h1>
+          <p class="text-sm text-slate-500 mt-2">어휘 실력 점검 퀴즈 (총 20문항)</p>
+        </div>
+
+        <!-- 안내 카드 -->
+        <div class="bg-indigo-50/80 rounded-2xl p-4 border border-indigo-100 mb-6">
+          <div class="flex items-start gap-3">
+            <span class="text-xl">📢</span>
+            <div class="text-xs text-indigo-950 leading-relaxed space-y-1">
+              <p class="font-bold text-indigo-900 text-sm">퀴즈 제출 및 캡처 안내</p>
+              <p>• 학번과 이름을 정확히 입력 후 시작해 주세요.</p>
+              <p>• 퀴즈 완료 후 나타나는 <b class="text-indigo-700">최종 결과 화면을 캡처</b>하여 제출하세요.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 입력 폼 -->
+        <div class="space-y-4">
+          <div>
+            <label for="student-id" class="block text-xs font-bold text-slate-600 mb-1 ml-1">학번 (예: 30101)</label>
+            <input type="text" id="student-id" placeholder="학번을 입력하세요" autocomplete="off"
+                   class="w-full px-4 py-3.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-base font-semibold text-slate-800 transition">
+          </div>
+          <div>
+            <label for="student-name" class="block text-xs font-bold text-slate-600 mb-1 ml-1">이름 (예: 홍길동)</label>
+            <input type="text" id="student-name" placeholder="이름을 입력하세요" autocomplete="off"
+                   class="w-full px-4 py-3.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-base font-semibold text-slate-800 transition">
+          </div>
+        </div>
+      </div>
+
+      <!-- 시작 버튼 -->
+      <button onclick="startQuiz()" class="w-full mt-8 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-bold py-4 rounded-xl shadow-lg shadow-indigo-200 text-lg transition duration-200">
+        퀴즈 시작하기 🚀
+      </button>
+    </div>
+
+
+    <!-- 2. 퀴즈 진행 화면 -->
+    <div id="quiz-screen" class="p-6 hidden flex-col justify-between flex-1">
+      <div>
+        <!-- 상단 정보바 -->
+        <div class="flex justify-between items-center mb-3">
+          <span id="user-tag" class="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg"></span>
+          <span id="question-count" class="text-xs font-extrabold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">1 / 20</span>
+        </div>
+
+        <!-- 진행바 -->
+        <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden mb-6">
+          <div id="progress-bar" class="bg-indigo-600 h-full w-0 transition-all duration-300"></div>
+        </div>
+
+        <!-- 문제 상자 -->
+        <div class="mb-5">
+          <span class="text-xs font-bold text-indigo-600 uppercase tracking-wide">Question</span>
+          <h2 id="question-text" class="text-base sm:text-lg font-bold text-slate-900 mt-1 whitespace-pre-line leading-relaxed">
+            문제가 이곳에 표시됩니다.
+          </h2>
+        </div>
+
+        <!-- 보기 버튼 목록 -->
+        <div id="options-container" class="space-y-3 mb-4">
+          <!-- JS에서 동적 생성 -->
+        </div>
+
+        <!-- 힌트 박스 -->
+        <div id="hint-box" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800">
+          <span class="font-bold">💡 힌트:</span> <span id="hint-text"></span>
+        </div>
+      </div>
+
+      <!-- 하단 버튼 -->
+      <div class="mt-4 pt-2">
+        <button id="next-btn" onclick="nextQuestion()" disabled class="w-full bg-slate-300 text-slate-500 font-bold py-3.5 rounded-xl text-base transition duration-200">
+          다음 문제 👉
+        </button>
+      </div>
+    </div>
+
+
+    <!-- 3. 최종 결과 화면 (캡처용) -->
+    <div id="result-screen" class="p-6 hidden flex-col justify-between flex-1 bg-slate-50">
+      <div>
+        <!-- 캡처 안내 카드 -->
+        <div class="bg-emerald-500 text-white p-3 rounded-xl text-center text-xs font-bold shadow-sm mb-5 flex items-center justify-center gap-1.5">
+          <span>📸</span> <span>이 화면을 캡처하여 과제로 제출하세요!</span>
+        </div>
+
+        <!-- 성적표 박스 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm text-center mb-5">
+          <div class="inline-block px-3 py-1 bg-indigo-100 text-indigo-700 text-xs font-bold rounded-full mb-2">
+            중3 YBM(박) 5과 어휘 점검
+          </div>
+          <h2 class="text-xl font-extrabold text-slate-800">최종 평가 결과표</h2>
+          
+          <!-- 학생 정보 -->
+          <div class="mt-4 py-3 bg-slate-50 rounded-xl border border-slate-100 flex justify-center items-center gap-4 text-sm font-bold text-slate-700">
+            <div>학번: <span id="res-id" class="text-indigo-600"></span></div>
+            <div class="w-px h-4 bg-slate-300"></div>
+            <div>이름: <span id="res-name" class="text-indigo-600"></span></div>
+          </div>
+
+          <!-- 점수 영역 -->
+          <div class="my-5">
+            <div class="text-xs font-bold text-slate-400 uppercase">Total Score</div>
+            <div class="text-4xl font-black text-indigo-600 mt-1">
+              <span id="score-val">0</span> <span class="text-lg font-normal text-slate-500">/ 100점</span>
+            </div>
+            <p id="score-comment" class="text-xs font-semibold text-slate-500 mt-2">수고하셨습니다!</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs border-t border-slate-100 pt-3">
+            <div class="bg-slate-50 p-2 rounded-lg">
+              <span class="text-slate-400 block">정답 개수</span>
+              <span id="correct-count" class="font-bold text-emerald-600 text-sm">0 / 20</span>
+            </div>
+            <div class="bg-slate-50 p-2 rounded-lg">
+              <span class="text-slate-400 block">완료 시간</span>
+              <span id="completed-time" class="font-bold text-slate-700 text-sm">-</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 오답 복습 리스트 -->
+        <div id="wrong-container" class="space-y-2 mb-4 max-h-48 overflow-y-auto pr-1">
+          <h3 class="text-xs font-bold text-slate-500 mb-2">📌 틀린 단어 복습 노트</h3>
+          <div id="wrong-list" class="space-y-2 text-xs">
+            <!-- JS 동적 생성 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 다시 풀기 버튼 -->
+      <button onclick="resetQuiz()" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-3.5 rounded-xl text-sm transition duration-200 mt-2">
+        🔄 다시 도전하기
+      </button>
+    </div>
+
+  </div>
+
+  <script>
+    // 퀴즈 데이터 (교과서 단어 기반 20문항)
+    const quizData = [
+      {
+        question: "다음 우리말 뜻에 해당하는 단어로 가장 적절한 것을 고르세요.\n\n'독립'",
+        options: ["independence", "government", "republic", "organization"],
+        answer: 0,
+        hint: "'의존하다'를 뜻하는 depend의 반대 의미입니다."
+      },
+      {
+        question: "다음 우리말 뜻에 해당하는 단어로 가장 적절한 것을 고르세요.\n\n'희생'",
+        options: ["sacrifice", "desire", "process", "harmony"],
+        answer: 0,
+        hint: "소중한 목적이나 타인을 위해 자신을 바치는 행동입니다."
+      },
+      {
+        question: "다음 우리말 뜻에 해당하는 단어로 가장 적절한 것을 고르세요.\n\n'조각상'",
+        options: ["statue", "crown", "tomb", "treasure"],
+        answer: 0,
+        hint: "자유의 여신상(Statue of Liberty)에도 쓰이는 단어입니다."
+      },
+      {
+        question: "다음 우리말 뜻에 해당하는 단어로 가장 적절한 것을 고르세요.\n\n'장군'",
+        options: ["general", "president", "leader", "god"],
+        answer: 0,
+        hint: "형용사로는 '일반적인'이라는 뜻도 갖습니다."
+      },
+      {
+        question: "다음 우리말 뜻에 해당하는 숙어로 가장 적절한 것을 고르세요.\n\n'~을 수행하다'",
+        options: ["carry out", "look forward to", "spread", "bury"],
+        answer: 0,
+        hint: "carry 동사와 전치사 out이 결합한 표현입니다."
+      },
+      {
+        question: "다음 우리말 뜻에 해당하는 숙어로 가장 적절한 것을 고르세요.\n\n'~을 기대하다'",
+        options: ["look forward to", "carry out", "sacrifice", "process"],
+        answer: 0,
+        hint: "뒤에 동명사(-ing)나 명사가 오며, 기대감을 나타냅니다."
+      },
+      {
+        question: "다음 우리말 뜻에 해당하는 단어로 가장 적절한 것을 고르세요.\n\n'보물'",
+        options: ["treasure", "crown", "tomb", "statue"],
+        answer: 0,
+        hint: "'보물섬'을 영어로 표현할 때 쓰입니다."
+      },
+      {
+        question: "다음 우리말 뜻에 해당하는 단어로 가장 적절한 것을 고르세요.\n\n'조화'",
+        options: ["harmony", "peace", "desire", "republic"],
+        answer: 0,
+        hint: "음악에서 여러 음이 잘 어우러지는 화음을 뜻하기도 합니다."
+      },
+      {
+        question: "다음 우리말 뜻에 해당하는 단어로 가장 적절한 것을 고르세요.\n\n'펼치다, 퍼뜨리다'",
+        options: ["spread", "bury", "kill", "process"],
+        answer: 0,
+        hint: "잼을 빵에 넓게 바를 때도 쓰는 단어입니다."
+      },
+      {
+        question: "다음 우리말 뜻에 해당하는 단어로 가장 적절한 것을 고르세요.\n\n'~의 도처에, ~ 내내'",
+        options: ["throughout", "deep", "main", "clearly"],
+        answer: 0,
+        hint: "through에 out이 붙은 형태의 전치사입니다."
+      },
+      {
+        question: "다음 예문의 빈칸에 들어갈 가장 적절한 단어를 고르세요.\n\n\"They prepared for the ________.\"\n(그들은 장례식을 준비했다.)",
+        options: ["burial", "tomb", "sacrifice", "war"],
+        answer: 0,
+        hint: "'땅에 묻다'를 뜻하는 동사 bury의 명사형입니다."
+      },
+      {
+        question: "다음 예문의 빈칸에 들어갈 가장 적절한 단어를 고르세요.\n\n\"The teacher showed us ________ how to solve the problem.\"\n(선생님은 어떻게 문제를 푸는지 분명하게 보여주었다.)",
+        options: ["clearly", "deep", "foggy", "main"],
+        answer: 0,
+        hint: "'clear(명확한)'에 부사형 접미사 -ly가 붙었습니다."
+      },
+      {
+        question: "다음 예문의 빈칸에 들어갈 가장 적절한 단어를 고르세요.\n\n\"I saw a lot of interesting pieces in the ________.\"\n(나는 전시회에서 많은 흥미로운 작품들을 보았다.)",
+        options: ["exhibition", "palace", "hall", "republic"],
+        answer: 0,
+        hint: "'전시하다'라는 뜻의 동사 exhibit의 명사형입니다."
+      },
+      {
+        question: "다음 예문의 빈칸에 들어갈 가장 적절한 단어를 고르세요.\n\n\"Drivers should be careful because the roads are ________.\"\n(도로에 안개가 꼈기 때문에 운전자들은 조심해야 한다.)",
+        options: ["foggy", "deep", "clearly", "main"],
+        answer: 0,
+        hint: "'안개'를 의미하는 fog에서 나온 형용사입니다."
+      },
+      {
+        question: "다음 예문의 빈칸에 들어갈 가장 적절한 단어를 고르세요.\n\n\"The ________ made a new policy.\"\n(정부는 새로운 정책을 만들었다.)",
+        options: ["government", "organization", "republic", "leader"],
+        answer: 0,
+        hint: "'다스리다'라는 뜻의 govern에서 유래한 명사입니다."
+      },
+      {
+        question: "다음 예문의 빈칸에 들어갈 가장 적절한 단어를 고르세요.\n\n\"Koreans celebrate ________ Day on August 15th.\"\n(한국은 8월 15일에 광복절(독립기념일)을 기념한다.)",
+        options: ["Independence", "Peace", "Republic", "War"],
+        answer: 0,
+        hint: "국권을 되찾고 '독립'을 이룬 날을 기념할 때 쓰입니다."
+      },
+      {
+        question: "다음 예문의 빈칸에 들어갈 가장 적절한 단어를 고르세요.\n\n\"His house was just like a ________.\"\n(그의 집은 궁전과도 같았다.)",
+        options: ["palace", "hall", "tomb", "statue"],
+        answer: 0,
+        hint: "왕이나 여왕이 거주하던 크고 화려한 건물입니다."
+      },
+      {
+        question: "다음 예문의 빈칸에 들어갈 가장 적절한 단어를 고르세요.\n\n\"The cook said she couldn't show the whole ________.\"\n(요리사는 전체 과정을 보여 줄 수 없다고 말했다.)",
+        options: ["process", "mission", "organization", "desire"],
+        answer: 0,
+        hint: "일이 일어나는 단계나 절차를 뜻하는 단어입니다."
+      },
+      {
+        question: "다음 예문의 빈칸에 들어갈 가장 적절한 단어를 고르세요.\n\n\"It took a long time to build the king's ________.\"\n(왕의 무덤을 짓는 데 오랜 시간이 걸렸다.)",
+        options: ["tomb", "palace", "crown", "statue"],
+        answer: 0,
+        hint: "마지막 b 소리가 무음 처리되는 4글자 단어입니다."
+      },
+      {
+        question: "다음 예문의 빈칸에 들어갈 가장 적절한 단어를 고르세요.\n\n\"The government announced the end of the ________.\"\n(정부는 전쟁의 종식을 선언했다.)",
+        options: ["war", "peace", "sacrifice", "desire"],
+        answer: 0,
+        hint: "국가 간의 무력 충돌을 뜻하는 3글자 단어입니다."
+      }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let studentId = "";
+    let studentName = "";
+    let selectedOption = null;
+    let wrongAnswers = [];
+
+    // 보기 보기를 매번 랜덤하게 섞는 함수
+    function shuffleOptions(q) {
+      let shuffled = q.options.map((opt, i) => ({ text: opt, isCorrect: i === q.answer }));
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      return shuffled;
+    }
+
+    let currentQuestions = [];
+
+    // 퀴즈 시작
+    function startQuiz() {
+      const idInput = document.getElementById('student-id').value.trim();
+      const nameInput = document.getElementById('student-name').value.trim();
+
+      if (!idInput || !nameInput) {
+        alert('학번과 이름을 모두 입력해 주세요!');
+        return;
+      }
+
+      studentId = idInput;
+      studentName = nameInput;
+
+      // 보기 셔플 준비
+      currentQuestions = quizData.map(q => {
+        const shuffled = shuffleOptions(q);
+        return {
+          question: q.question,
+          options: shuffled.map(s => s.text),
+          answer: shuffled.findIndex(s => s.isCorrect),
+          hint: q.hint
+        };
+      });
+
+      document.getElementById('user-tag').innerText = `${studentId} ${studentName}`;
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('quiz-screen').classList.remove('hidden');
+      document.getElementById('quiz-screen').classList.add('flex');
+
+      currentQuestionIndex = 0;
+      score = 0;
+      wrongAnswers = [];
+      loadQuestion();
+    }
+
+    // 문제 로드
+    function loadQuestion() {
+      const q = currentQuestions[currentQuestionIndex];
+      selectedOption = null;
+
+      // 진행도 업데이트
+      const total = currentQuestions.length;
+      document.getElementById('question-count').innerText = `${currentQuestionIndex + 1} / ${total}`;
+      document.getElementById('progress-bar').style.width = `${((currentQuestionIndex + 1) / total) * 100}%`;
+
+      // 문제 및 힌트 세팅
+      document.getElementById('question-text').innerText = q.question;
+      
+      if (q.hint) {
+        document.getElementById('hint-box').classList.remove('hidden');
+        document.getElementById('hint-text').innerText = q.hint;
+      } else {
+        document.getElementById('hint-box').classList.add('hidden');
+      }
+
+      // 보기 세팅
+      const container = document.getElementById('options-container');
+      container.innerHTML = '';
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = `w-full text-left p-4 rounded-xl border border-slate-200 bg-white font-semibold text-slate-700 text-sm transition hover:border-indigo-300 active:bg-slate-50 flex items-center justify-between`;
+        btn.onclick = () => selectOption(idx);
+        btn.innerHTML = `
+          <span>${idx + 1}. ${opt}</span>
+          <span id="opt-icon-${idx}" class="text-base opacity-0">check</span>
+        `;
+        container.appendChild(btn);
+      });
+
+      // 다음 버튼 비활성화
+      const nextBtn = document.getElementById('next-btn');
+      nextBtn.disabled = true;
+      nextBtn.className = "w-full bg-slate-300 text-slate-500 font-bold py-3.5 rounded-xl text-base transition duration-200";
+      nextBtn.innerText = currentQuestionIndex === total - 1 ? "결과 확인하기 🏆" : "다음 문제 👉";
+    }
+
+    // 보기 선택
+    function selectOption(index) {
+      selectedOption = index;
+      const q = currentQuestions[currentQuestionIndex];
+      const container = document.getElementById('options-container');
+      const buttons = container.querySelectorAll('button');
+
+      buttons.forEach((btn, idx) => {
+        if (idx === index) {
+          btn.className = "w-full text-left p-4 rounded-xl border-2 border-indigo-600 bg-indigo-50/60 font-bold text-indigo-900 text-sm transition flex items-center justify-between shadow-sm";
+        } else {
+          btn.className = "w-full text-left p-4 rounded-xl border border-slate-200 bg-white font-semibold text-slate-500 text-sm transition flex items-center justify-between opacity-70";
+        }
+      });
+
+      // 다음 버튼 활성화
+      const nextBtn = document.getElementById('next-btn');
+      nextBtn.disabled = false;
+      nextBtn.className = "w-full bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-bold py-3.5 rounded-xl text-base shadow-md transition duration-200";
+    }
+
+    // 다음 문제
+    function nextQuestion() {
+      if (selectedOption === null) return;
+
+      const q = currentQuestions[currentQuestionIndex];
+      if (selectedOption === q.answer) {
+        score += 5; // 문항당 5점
+      } else {
+        wrongAnswers.push({
+          num: currentQuestionIndex + 1,
+          question: q.question.split('\n')[0],
+          correct: q.options[q.answer],
+          userChoice: q.options[selectedOption]
+        });
+      }
+
+      currentQuestionIndex++;
+
+      if (currentQuestionIndex < currentQuestions.length) {
+        loadQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    // 결과 화면 표시
+    function showResults() {
+      document.getElementById('quiz-screen').classList.add('hidden');
+      document.getElementById('quiz-screen').classList.remove('flex');
+      
+      const resScreen = document.getElementById('result-screen');
+      resScreen.classList.remove('hidden');
+      resScreen.classList.add('flex');
+
+      document.getElementById('res-id').innerText = studentId;
+      document.getElementById('res-name').innerText = studentName;
+      document.getElementById('score-val').innerText = score;
+
+      const correctCount = score / 5;
+      document.getElementById('correct-count').innerText = `${correctCount} / ${currentQuestions.length}`;
+
+      // 현재 시간 기록
+      const now = new Date();
+      const timeStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      document.getElementById('completed-time').innerText = timeStr;
+
+      // 점수 메시지
+      const comment = document.getElementById('score-comment');
+      if (score === 100) {
+        comment.innerText = "🎉 완벽합니다! 만점입니다!";
+        comment.className = "text-xs font-bold text-emerald-600 mt-2";
+      } else if (score >= 80) {
+        comment.innerText = "👍 훌륭한 성적입니다!";
+        comment.className = "text-xs font-bold text-indigo-600 mt-2";
+      } else {
+        comment.innerText = "💪 틀린 단어를 다시 확인해 보세요!";
+        comment.className = "text-xs font-bold text-amber-600 mt-2";
+      }
+
+      // 틀린 문제 노출
+      const wrongList = document.getElementById('wrong-list');
+      const wrongContainer = document.getElementById('wrong-container');
+      wrongList.innerHTML = '';
+
+      if (wrongAnswers.length === 0) {
+        wrongContainer.classList.add('hidden');
+      } else {
+        wrongContainer.classList.remove('hidden');
+        wrongAnswers.forEach(item => {
+          const div = document.createElement('div');
+          div.className = "bg-white p-3 rounded-xl border border-slate-200 shadow-2xs";
+          div.innerHTML = `
+            <div class="font-bold text-slate-700">Q${item.num}. 정답: <span class="text-emerald-600 font-black">${item.correct}</span></div>
+            <div class="text-slate-400 mt-0.5">내가 선택한 답: <span class="line-through text-rose-400">${item.userChoice}</span></div>
+          `;
+          wrongList.appendChild(div);
+        });
+      }
+    }
+
+    // 초기화
+    function resetQuiz() {
+      document.getElementById('result-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.remove('flex');
+      
+      document.getElementById('start-screen').classList.remove('hidden');
+      document.getElementById('student-id').value = '';
+      document.getElementById('student-name').value = '';
+    }
+  </script>
+</body>
+</html>
